@@ -4,12 +4,48 @@
   "private": true,
   "description": "AI PPT Agent - 从模糊想法到专业演示文稿",
   "scripts": {
-    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
-    "dev:frontend": "cd frontend && npm run dev",
-    "dev:backend": "cd backend && npm run dev",
-    "install:all": "cd frontend && npm install && cd ../backend && npm install"
+    "dev": "concurrently -k \"npm:dev:frontend\" \"npm:dev:backend\"",
+    "dev:frontend": "next dev",
+    "dev:backend": "nodemon --watch src/api --watch src/generation --watch src/prompts --watch src/exports --watch src/storage --ext js src/api/server.js",
+    "build": "next build",
+    "start": "concurrently -k \"npm:start:frontend\" \"npm:start:backend\"",
+    "start:frontend": "next start",
+    "start:backend": "node src/api/server.js",
+    "check": "next typegen && tsc --noEmit -p configs/tsconfig.json",
+    "install:all": "npm ci"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "@types/node": "^20.14.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^9.2.5",
+    "nodemon": "^3.1.4",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "framer-motion": "^11.3.0",
+    "json5": "2.2.3",
+    "lucide-react": "^0.475.0",
+    "next": "16.4.6",
+    "pptxgenjs": "^4.0.1",
+    "puppeteer": "25.19.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "uuid": "^10.0.0"
+  },
+  "postcss": {
+    "plugins": {
+      "tailwindcss": {
+        "config": "./configs/tailwind.config.js"
+      },
+      "autoprefixer": {}
+    }
   }
 }

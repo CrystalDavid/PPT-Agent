@@ -1,72 +1,34 @@
 # PPT-Agent
 
-通过对话把一个初步想法变成演示文稿。PPT-Agent 先访谈需求，再整理底稿、大纲与逐页策划，生成 SVG 页面，并导出 HTML、PDF 和可编辑 PPTX。
+PPT-Agent 通过访谈梳理演示需求，生成调研底稿、大纲和逐页策划，支持预览、修改和导出可编辑的 PowerPoint。
 
-## 功能
+## 本地运行
 
-- **需求访谈**：通过连续对话整理主题、受众、目标与素材。
-- **分步创作**：底稿 → 大纲 → 逐页策划 → 页面渲染，每一步都可以反馈修改。
-- **逐页调整**：预览页面，用自然语言修改指定页的内容与布局。
-- **多格式导出**：HTML 演示页、PDF，以及将支持的 SVG 元素转成原生对象的 PPTX。
-- **会话保存**：导出、导入会话 JSON，继续之前的创作。
+使用 Node.js 24 LTS 和 npm。在项目根目录运行 `npm ci`。首次配置模型时，按 `configs/.env.example` 填写 `configs/.env`，已有配置可以直接使用。
 
-## 快速启动
-
-需要 Node.js 20+、npm 和可用的 DeepSeek API Key。
-
-```bash
-git clone https://github.com/CrystalDavid/PPT-Agent.git
-cd PPT-Agent
-npm install
-npm run install:all
-```
-
-在 `backend/.env` 中填写：
-
-```dotenv
-PORT=3001
-DEEPSEEK_API_KEY=your_api_key_here
-DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
-DEEPSEEK_MODEL=deepseek-chat
-```
-
-以上变量对应 [模型调用实现](backend/src/services/ai.js)。随后从仓库根目录启动：
-
-```bash
-npm run dev
-```
-
-打开 [http://localhost:3000](http://localhost:3000)。后端默认运行在 `3001`，可通过 [健康检查](http://localhost:3001/api/health) 确认启动。
-
-## 使用流程
-
-1. 输入演示主题，例如“为产品团队介绍一个 AI 备课助手，10 分钟，8 页”。
-2. 回答访谈问题，检查并修改生成的底稿。
-3. 生成大纲，确认叙事顺序后生成逐页策划。
-4. 渲染页面，预览后继续调整单页或整体内容。
-5. 下载 HTML、PDF 或 PPTX；需要稍后继续时导出会话 JSON。
-
-后端会话保存在内存中，重启前可通过会话导出保存进度。PDF 导出使用 Puppeteer 启动 Chromium；PPTX 导出支持的 SVG 元素见 [转换器](backend/src/services/svgPptx.js)。
-
-## 配置
-
-| 变量 | 默认值 | 用途 |
-| --- | --- | --- |
-| `DEEPSEEK_API_KEY` | — | 后端模型调用凭据 |
-| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com/v1` | 模型 API 地址 |
-| `DEEPSEEK_MODEL` | `deepseek-chat` | 模型名称 |
-| `PORT` | `3001` | 后端端口 |
-| `NEXT_PUBLIC_BACKEND_ORIGIN` | `http://localhost:3001` | 前端连接的后端地址 |
-| `NEXT_PUBLIC_WORKFLOW_API` | 后端地址 + `/api/workflow` | 前端工作流 API 地址 |
-
-前端变量可写入 `frontend/.env.local`。生成文件保存在 `backend/output/`。
-
-## 代码结构
-
-| 路径 | 内容 |
+| 命令 | 用途 |
 | --- | --- |
-| [frontend/src/app](frontend/src/app/) | Next.js 页面与样式 |
-| [frontend/src/components](frontend/src/components/) | 访谈、底稿、大纲、策划、预览和导出界面 |
-| [backend/src/routes](backend/src/routes/) | 工作流 API 与文件下载 |
-| [backend/src/services](backend/src/services/) | 模型调用、创作步骤、会话与导出 |
-| [backend/src/prompts](backend/src/prompts/) | 各阶段提示词 |
+| `npm run dev` | 同时启动 Next.js 开发服务和 Express API |
+| `npm run check` | 生成路由类型并执行 TypeScript 检查 |
+| `npm run build` | 生成生产版本到 `.next/` |
+| `npm start` | 启动已构建的网页和 API |
+
+默认从 [本地网页](http://localhost:3000) 打开工作台。Express 默认监听 3001 端口。浏览器直接向 Express 发送生成和导出请求，项目也保留了 Next 的 `/api/` 转发入口。模型密钥只供 Express 读取。
+
+## 文件放哪里
+
+| 位置 | 职能 |
+| --- | --- |
+| `src/app/` | Next.js App Router 的网页入口。`page.tsx` 组成首页，`layout.tsx` 设置网页标题、语言和全局布局，`globals.css` 提供全局样式。 |
+| `src/ui/` | `workspace/` 管欢迎页、导航和操作记录，`panels/` 管制作步骤及其共用控件。 |
+| `src/prompts/` | 各阶段发送给模型的提示词。 |
+| `src/generation/` | 访谈、大纲、策划和 SVG 的生成与修改，以及模型调用。 |
+| `src/workflow/` | `stages.ts` 定义流程阶段，`useWorkflow.ts` 管理编辑进度和操作，`restoreSession.ts` 恢复导入的编辑状态。 |
+| `src/api/` | `client.ts` 供浏览器请求和下载，`routes.js` 处理 HTTP 请求，`server.js` 启动 Express。 |
+| `src/exports/` | HTML 演示稿、PDF 和可编辑 PPTX 的生成。 |
+| `src/storage/` | `sessions.js` 管理内存会话和会话快照，`outputPaths.js` 管理生成文件的路径。 |
+| `configs/` | 服务端环境变量、TypeScript 配置和 Tailwind 扫描规则。项目根目录的 `next.config.js` 配置 API 转发和类型配置路径；`package.json` 的 `postcss` 字段登记样式插件。 |
+| `docs/` | [项目报告](docs/PPT-Agent报告.pdf)和[界面说明](docs/PPT-Agent界面.pdf)。 |
+| `output/` | 执行导出或保存渲染结果时生成，存放演示文稿、预览、SVG 和会话文件。 |
+
+会话在服务运行期间保存在内存中。需要下次接着编辑时，在导出面板选择“导出当前会话数据”，下次从欢迎页导入该文件。
