@@ -12,6 +12,4 @@ PPT-Agent 通过访谈梳理演示需求，依次生成调研底稿、大纲和�
 
 ## 文档
 
-- [项目报告（PDF）](docs/PPT-Agent报告.pdf)
-- [界面说明（PDF）](docs/PPT-Agent界面.pdf)
 - [实现说明](docs/implementation.md)包含源码目录、服务端口、检查和生产构建命令。
